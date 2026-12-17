@@ -238,10 +238,10 @@ Servicing:
 | Stage | Application |
 |---|---|
 | SETUP packet | `SetupCallback` is called, running endpoint 0 transfers were aborted (reported by `XferCallback` with the aborted result). The endpoint answers NAK until a stage is started. |
-| Data stage IN | `Usb_Set_EpTxStart( USB_EP_ADDR_IN( 0u ), data, size )`, `size` limited by the application to `wLength`. A multiple of the packet size shorter than `wLength` needs a zero length packet: another `Usb_Set_EpTxStart( ..., NULL, 0u )`. |
+| Data stage IN | `Usb_Set_EpTxStart( USB_EP_ADDR_IN( 0u ), data, size )`, `size` limited by the application to `wLength`. A multiple of the packet size shorter than `wLength` needs a zero length packet: another `Usb_Set_EpTxStart( ..., USB_NULL_PTR, 0u )`. |
 | Data stage OUT | `Usb_Set_EpRxStart( USB_EP_ADDR_OUT( 0u ), buffer, size )`. |
-| Status stage IN | `Usb_Set_EpTxStart( USB_EP_ADDR_IN( 0u ), NULL, 0u )`. |
-| Status stage OUT | The module makes the endpoint ready after an IN transfer. `Usb_Set_EpRxStart( USB_EP_ADDR_OUT( 0u ), NULL, 0u )` reports the end of the status stage by `XferCallback`. |
+| Status stage IN | `Usb_Set_EpTxStart( USB_EP_ADDR_IN( 0u ), USB_NULL_PTR, 0u )`. |
+| Status stage OUT | The module makes the endpoint ready after an IN transfer. `Usb_Set_EpRxStart( USB_EP_ADDR_OUT( 0u ), USB_NULL_PTR, 0u )` reports the end of the status stage by `XferCallback`. |
 | SET_ADDRESS | `Usb_Set_DeviceAddress()` before or after starting the status stage; the address is applied when the status stage is acknowledged. |
 | Unsupported request | Stall both directions: `Usb_Set_EpStallActive( USB_EP_ADDR_IN( 0u ) )` and `USB_EP_ADDR_OUT( 0u )` (cleared by the next SETUP packet). |
 
@@ -325,8 +325,8 @@ transactions, the receive buffer for the IN transactions. `Usb_Init_Channel()` c
 | SETUP | `Usb_Set_ChannelTxStart( usbId, ch, USB_TOKEN_SETUP, setupBytes, 8u )` |
 | Data stage IN | `Usb_Set_ChannelRxStart( usbId, ch, buffer, size )` |
 | Data stage OUT | `Usb_Set_ChannelTxStart( usbId, ch, USB_TOKEN_OUT, data, size )` |
-| Status stage of a read | `Usb_Set_ChannelTxStart( usbId, ch, USB_TOKEN_OUT, NULL, 0u )` |
-| Status stage of a write / no data request | `Usb_Set_ChannelRxStart( usbId, ch, NULL, 0u )` |
+| Status stage of a read | `Usb_Set_ChannelTxStart( usbId, ch, USB_TOKEN_OUT, USB_NULL_PTR, 0u )` |
+| Status stage of a write / no data request | `Usb_Set_ChannelRxStart( usbId, ch, USB_NULL_PTR, 0u )` |
 
 - A transfer is split to packets of the maximal packet size; OUT ends after the last acknowledged packet, IN ends by a
   short packet (also a zero length packet) or when `size` bytes were received. No zero length packet is added.
@@ -572,7 +572,7 @@ const uint8_t getDeviceDescriptor[ 8 ] = { 0x80u, 0x06u, 0x00u, 0x01u, 0x00u, 0x
 (void)Usb_Init_Channel( USB_PERIPH_FS, &control0 );
 (void)Usb_Set_ChannelTxStart( USB_PERIPH_FS, 0u, USB_TOKEN_SETUP, getDeviceDescriptor, 8u );
 /* Host_ChannelCallback: SETUP done -> Usb_Set_ChannelRxStart( ..., 0u, descriptor, 8u )
-                         data done  -> Usb_Set_ChannelTxStart( ..., 0u, USB_TOKEN_OUT, NULL, 0u )  (status stage)
+                         data done  -> Usb_Set_ChannelTxStart( ..., 0u, USB_TOKEN_OUT, USB_NULL_PTR, 0u )  (status stage)
                          status done-> the descriptor is in the buffer */
 ```
 
@@ -613,7 +613,7 @@ The interface maps to the functions of the USBX device controller (DCD) one to o
 
 ## Error handling
 
-- Every function returns `USB_REQUEST_ERROR` for an invalid parameter (NULL pointer, enumeration out of range,
+- Every function returns `USB_REQUEST_ERROR` for an invalid parameter (USB_NULL_PTR pointer, enumeration out of range,
   packet size not supported), an uninitialized controller or a hardware state that does not allow the request,
   and does not modify any register in these cases.
 - A register write which is not confirmed by the read-back within the timeout returns `USB_REQUEST_ERROR`.
@@ -670,7 +670,7 @@ ctest --test-dir B/STM32H503xB_UT -R Usb          # one process per test
 | `Usb_Init()` fails | The kernel clock must be 48 MHz: HSI48 is 48 MHz after reset; for a PLL clock configure the PLL output in the RCC module first. A failed init releases everything it took. |
 | The host does not see the device | `Usb_Set_DeviceConnect()` was called, VBUS is present on the connector, PA11 / PA12 are configured, the USB-C connector of the board is wired as a device (NUCLEO boards: solder bridges, see the board manual). |
 | Enumeration starts but stops after the first descriptor | The SETUP callback must start a data stage (`Usb_Set_EpTxStart`) or stall the endpoint; the data stage must not be longer than `wLength`. |
-| Short IN transfer never ends on the host | A transfer which is a multiple of the packet size needs a zero length packet (`Usb_Set_EpTxStart( ..., NULL, 0u )`). |
+| Short IN transfer never ends on the host | A transfer which is a multiple of the packet size needs a zero length packet (`Usb_Set_EpTxStart( ..., USB_NULL_PTR, 0u )`). |
 | Endpoint cannot be opened | Packet memory is full (2 KB), packet size is not supported, or the endpoint is already open. |
 | Host: no `ConnectCallback` | VBUS is not supplied to the device (NUCLEO-H503RB: `USB_FS_PWR_EN` PC10, LD6 shows VBUS, solder bridges of CN3 for the host), DP / DM pins not configured, the module is in the device mode. |
 | Host: the device does not answer after the reset | The recovery time after the reset release (at least 10 ms) and the first start of frame (port state `ENABLED`) must pass; the first request goes to the default address 0 with the packet size 8. |

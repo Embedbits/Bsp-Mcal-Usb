@@ -257,7 +257,7 @@ void setUp( void )
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
 #if defined(USB_DRD_FS)
-    utUsb_Isr        = NULL;
+    utUsb_Isr        = USB_NULL_PTR;
     utUsb_ResetCnt   = 0u;
     utUsb_SuspendCnt = 0u;
     utUsb_ResumeCnt  = 0u;
@@ -323,7 +323,7 @@ void Ut_Usb_Get_ModuleVersion_ReturnsVersion( void )
  * \par Expected results
  * - USB_REQUEST_OK, full-speed controller, device mode, HSI48, interrupt servicing, priority 0,
  *   endpoint 0 of 64 bytes, no callbacks, pins PA11 / PA12.
- * - NULL pointer: USB_REQUEST_ERROR.
+ * - USB_NULL_PTR pointer: USB_REQUEST_ERROR.
  */
 void Ut_Usb_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -341,7 +341,7 @@ void Ut_Usb_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_EQUAL( USB_DM_PIN_PA11,       config.DmPin );
     TEST_ASSERT_EQUAL( USB_DP_PIN_PA12,       config.DpPin );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DefaultConfig( USB_NULL_PTR ) );
 }
 
 #if defined(USB_DRD_FS)
@@ -506,7 +506,7 @@ void Ut_Usb_InitGpio_GpioFailure_ReturnsError( void )
 /**
  * \brief   Usb_Init() rejects invalid configuration without any access.
  *
- * \details NULL pointer, controller, mode, clock source, servicing and endpoint 0 packet size out of range.
+ * \details USB_NULL_PTR pointer, controller, mode, clock source, servicing and endpoint 0 packet size out of range.
  *
  * \par Expected results
  * - USB_REQUEST_ERROR, no RCC / NVIC / GPIO call, registers untouched.
@@ -515,7 +515,7 @@ void Ut_Usb_Init_InvalidConfig_ReturnsError( void )
 {
     usb_BusConfig_t config = Ut_Usb_Get_Config( USB_SERVICE_MODE_ISR, USB_CLK_SOURCE_HSI48 );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init( NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init( USB_NULL_PTR ) );
 
     config.PeriphId = USB_PERIPH_CNT;
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init( &config ) );
@@ -550,7 +550,7 @@ void Ut_Usb_Init_RccStateFailure_ReturnsErrorAndReleases( void )
 {
     usb_BusConfig_t config = Ut_Usb_Get_Config( USB_SERVICE_MODE_ISR, USB_CLK_SOURCE_HSI48 );
 
-    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_USB_HSI48, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_USB_HSI48, USB_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Ut_Usb_Expect_Release( USB_CLK_SOURCE_HSI48, USB_FLAG_INACTIVE, RCC_FUNCTION_INACTIVE );
 
@@ -834,7 +834,7 @@ void Ut_Usb_DeviceConnect_PullUpAndState( void )
  * \brief   Device control functions reject invalid arguments.
  *
  * \par Expected results
- * - USB_REQUEST_ERROR for controller out of range, NULL pointers and address out of range.
+ * - USB_REQUEST_ERROR for controller out of range, USB_NULL_PTR pointers and address out of range.
  */
 void Ut_Usb_DeviceControl_InvalidArguments_ReturnsError( void )
 {
@@ -850,15 +850,15 @@ void Ut_Usb_DeviceControl_InvalidArguments_ReturnsError( void )
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_DeviceDisconnect( USB_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_DeviceAddress( USB_PERIPH_CNT, 1u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_DeviceAddress( USB_PERIPH_FS, USB_DEV_ADDR_MAX + 1u ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DeviceAddress( USB_PERIPH_FS, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DeviceAddress( USB_PERIPH_FS, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DeviceAddress( USB_PERIPH_CNT, &devAddr ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DeviceState( USB_PERIPH_FS, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DeviceState( USB_PERIPH_FS, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DeviceState( USB_PERIPH_CNT, &devState ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_FrameNumber( USB_PERIPH_FS, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_FrameNumber( USB_PERIPH_FS, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_FrameNumber( USB_PERIPH_CNT, &frame ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_Speed( USB_PERIPH_FS, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_Speed( USB_PERIPH_FS, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_Speed( USB_PERIPH_CNT, &speed ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_SetupPacket( USB_PERIPH_FS, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_SetupPacket( USB_PERIPH_FS, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_SetupPacket( USB_PERIPH_FS, &setup ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_RemoteWakeupActive( USB_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_RemoteWakeupInactive( USB_PERIPH_CNT ) );
@@ -908,7 +908,7 @@ void Ut_Usb_Set_DeviceAddress_AppliedAfterStatusStage( void )
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_DeviceAddress( USB_PERIPH_FS, 5u ) );
     TEST_ASSERT_EQUAL_HEX32( USB_DADDR_EF, USB_DRD_FS->DADDR );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), USB_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL_HEX32( USB_DADDR_EF, USB_DRD_FS->DADDR );
 
     Ut_Usb_TxDone( 0u );
@@ -941,7 +941,7 @@ void Ut_Usb_Set_DeviceAddress_SetupDropsPendingAddress( void )
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_DeviceAddress( USB_PERIPH_FS, 5u ) );
     Ut_Usb_Receive( 0u, setupBytes, USB_SETUP_PACKET_LEN, USB_FLAG_ACTIVE );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), USB_NULL_PTR, 0u ) );
     Ut_Usb_TxDone( 0u );
 
     TEST_ASSERT_EQUAL_HEX32( USB_DADDR_EF, USB_DRD_FS->DADDR );
@@ -1167,7 +1167,7 @@ void Ut_Usb_Isr_NoCallbacks_EventsHandled( void )
     usb_BusConfig_t   config   = Ut_Usb_Get_Config( USB_SERVICE_MODE_ISR, USB_CLK_SOURCE_HSI48 );
     usb_DeviceState_t devState = USB_DEVICE_STATE_CNT;
 
-    config.Callbacks = NULL;
+    config.Callbacks = USB_NULL_PTR;
 
     Ut_Usb_Expect_InitResources( USB_CLK_SOURCE_HSI48 );
     Ut_Usb_Expect_InitIrq();
@@ -1254,7 +1254,7 @@ void Ut_Usb_Init_Endpoint_SmallReceiveBuffer_UsesSmallBlocks( void )
  * \brief   Endpoint initialization rejects invalid and unsupported configurations.
  *
  * \details Isochronous type, double buffering, packet size not allowed, endpoint 0 not control, endpoint
- *          number out of range, reserved address bits, NULL pointer.
+ *          number out of range, reserved address bits, USB_NULL_PTR pointer.
  *
  * \par Expected results
  * - USB_REQUEST_ERROR for each case, the endpoint stays closed.
@@ -1271,7 +1271,7 @@ void Ut_Usb_Init_Endpoint_InvalidConfig_ReturnsError( void )
     epConfig.MaxPacketSize = 64u;
     epConfig.BufferMode    = USB_EP_BUFFER_SINGLE;
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init_Endpoint( USB_PERIPH_FS, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init_Endpoint( USB_PERIPH_FS, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init_Endpoint( USB_PERIPH_CNT, &epConfig ) );
 
     epConfig.Type = USB_EP_TYPE_ISOCHRONOUS;
@@ -1395,7 +1395,7 @@ void Ut_Usb_Get_EpState_ReportsBusyAndStalled( void )
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Get_EpState( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), &epState ) );
     TEST_ASSERT_EQUAL( USB_EP_STATE_STALLED, epState );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpState( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpState( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpState( USB_PERIPH_CNT, USB_EP_ADDR_IN( 1u ), &epState ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpState( USB_PERIPH_FS, (usb_EpAddr_t)0x71u, &epState ) );
 }
@@ -1487,7 +1487,7 @@ void Ut_Usb_EpStall_OutEndpoints_TogglePatterns( void )
  *
  * \par Expected results
  * - Free memory: first address behind the descriptor table. A hole between two buffers is used if it fits.
- * - Memory full: USB_REQUEST_ERROR. NULL pointers / zero size: USB_REQUEST_ERROR.
+ * - Memory full: USB_REQUEST_ERROR. USB_NULL_PTR pointers / zero size: USB_REQUEST_ERROR.
  */
 void Ut_Usb_Pma_Alloc_FirstFitAndNoSpace( void )
 {
@@ -1521,8 +1521,8 @@ void Ut_Usb_Pma_Alloc_FirstFitAndNoSpace( void )
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Pma_Alloc( &usbContext, 64u, &pmaAddr ) );
     TEST_ASSERT_EQUAL_UINT16( 128u, pmaAddr );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Pma_Alloc( NULL, 64u, &pmaAddr ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Pma_Alloc( &usbContext, 64u, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Pma_Alloc( USB_NULL_PTR, 64u, &pmaAddr ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Pma_Alloc( &usbContext, 64u, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Pma_Alloc( &usbContext, 0u, &pmaAddr ) );
 }
 
@@ -1674,7 +1674,7 @@ void Ut_Usb_Set_EpTxStart_MultipleOfPacketSize_NoZeroLengthPacket( void )
     TEST_ASSERT_EQUAL_UINT32( 1u, utUsb_XferCnt );
     TEST_ASSERT_EQUAL_UINT32( 128u, utUsb_XferHistory[ 0 ].XferCnt );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), USB_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL_UINT32( 0u, Ut_Usb_Get_TxCnt( 1u ) );
     Ut_Usb_TxDone( 1u );
     TEST_ASSERT_EQUAL_UINT32( 2u, utUsb_XferCnt );
@@ -1687,7 +1687,7 @@ void Ut_Usb_Set_EpTxStart_MultipleOfPacketSize_NoZeroLengthPacket( void )
  * \brief   IN transfer start is refused in invalid states.
  *
  * \par Expected results
- * - USB_REQUEST_ERROR for a running transfer, OUT address, closed endpoint, NULL data with size, controller out of range,
+ * - USB_REQUEST_ERROR for a running transfer, OUT address, closed endpoint, USB_NULL_PTR data with size, controller out of range,
  *   not initialized controller.
  */
 void Ut_Usb_Set_EpTxStart_InvalidState_ReturnsError( void )
@@ -1698,7 +1698,7 @@ void Ut_Usb_Set_EpTxStart_InvalidState_ReturnsError( void )
     Ut_Usb_Open_Ep( USB_EP_ADDR_IN( 1u ), USB_EP_TYPE_BULK, 64u );
     Ut_Usb_Open_Ep( USB_EP_ADDR_OUT( 1u ), USB_EP_TYPE_BULK, 64u );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), NULL, 10u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), USB_NULL_PTR, 10u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 1u ), utUsb_TxData, 10u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 4u ), utUsb_TxData, 10u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpTxStart( USB_PERIPH_CNT, USB_EP_ADDR_IN( 1u ), utUsb_TxData, 10u ) );
@@ -1819,7 +1819,7 @@ void Ut_Usb_Set_EpRxStart_ZeroLengthPacket_CompletesWithZeroBytes( void )
     TEST_ASSERT_EQUAL_UINT32( 0u, utUsb_XferHistory[ 0 ].XferCnt );
     TEST_ASSERT_EQUAL( USB_XFER_RESULT_OK, utUsb_XferHistory[ 0 ].Result );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 2u ), NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 2u ), USB_NULL_PTR, 0u ) );
 }
 
 
@@ -1827,7 +1827,8 @@ void Ut_Usb_Set_EpRxStart_ZeroLengthPacket_CompletesWithZeroBytes( void )
  * \brief   OUT transfer start is refused in invalid states.
  *
  * \par Expected results
- * - USB_REQUEST_ERROR for a running transfer, IN address, closed endpoint, NULL buffer with size, invalid controller.
+ * - USB_REQUEST_ERROR for a running transfer, IN address, closed endpoint, USB_NULL_PTR buffer with size, invalid
+ *   controller.
  */
 void Ut_Usb_Set_EpRxStart_InvalidState_ReturnsError( void )
 {
@@ -1837,7 +1838,7 @@ void Ut_Usb_Set_EpRxStart_InvalidState_ReturnsError( void )
     Ut_Usb_Open_Ep( USB_EP_ADDR_OUT( 2u ), USB_EP_TYPE_BULK, 64u );
     Ut_Usb_Open_Ep( USB_EP_ADDR_IN( 2u ), USB_EP_TYPE_BULK, 64u );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 2u ), NULL, 10u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 2u ), USB_NULL_PTR, 10u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 2u ), utUsb_RxData, 10u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 4u ), utUsb_RxData, 10u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_EpRxStart( USB_PERIPH_CNT, USB_EP_ADDR_OUT( 2u ), utUsb_RxData, 10u ) );
@@ -1890,7 +1891,7 @@ void Ut_Usb_Set_EpXferStop_CancelsTransferSilently( void )
  * \brief   Transfer count is read for opened endpoints only.
  *
  * \par Expected results
- * - USB_REQUEST_ERROR for NULL pointer, closed endpoint and invalid controller.
+ * - USB_REQUEST_ERROR for USB_NULL_PTR pointer, closed endpoint and invalid controller.
  */
 void Ut_Usb_Get_EpXferCount_InvalidArguments_ReturnsError( void )
 {
@@ -1899,7 +1900,7 @@ void Ut_Usb_Get_EpXferCount_InvalidArguments_ReturnsError( void )
     Ut_Usb_Init_Reset();
 
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpXferCount( USB_PERIPH_FS, USB_EP_ADDR_IN( 1u ), &xferCnt ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpXferCount( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpXferCount( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_EpXferCount( USB_PERIPH_CNT, USB_EP_ADDR_IN( 0u ), &xferCnt ) );
 }
 
@@ -2036,11 +2037,11 @@ void Ut_Usb_ControlRead_DataAndStatusStages( void )
 
     /* Status stage armed by the application, zero length OUT packet from the host */
     *Ut_Usb_Get_ChepReg( 0u ) &= ~USB_EP_KIND;
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 0u ), NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpRxStart( USB_PERIPH_FS, USB_EP_ADDR_OUT( 0u ), USB_NULL_PTR, 0u ) );
     TEST_ASSERT_BITS_HIGH( USB_EP_KIND, *Ut_Usb_Get_ChepReg( 0u ) );
 
     *Ut_Usb_Get_ChepReg( 0u ) &= ~USB_EP_KIND;
-    Ut_Usb_Receive( 0u, NULL, 0u, USB_FLAG_INACTIVE );
+    Ut_Usb_Receive( 0u, USB_NULL_PTR, 0u, USB_FLAG_INACTIVE );
 
     TEST_ASSERT_EQUAL_UINT32( 2u, utUsb_XferCnt );
     TEST_ASSERT_EQUAL_HEX8( USB_EP_ADDR_OUT( 0u ), utUsb_XferHistory[ 1 ].EpAddr );
@@ -2076,7 +2077,7 @@ void Ut_Usb_ControlWrite_DataAndStatusStages( void )
     TEST_ASSERT_EQUAL_UINT32( 12u, utUsb_XferHistory[ 0 ].XferCnt );
     TEST_ASSERT_EQUAL_UINT8_ARRAY( utUsb_TxData, utUsb_RxData, 12u );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_EpTxStart( USB_PERIPH_FS, USB_EP_ADDR_IN( 0u ), USB_NULL_PTR, 0u ) );
     *Ut_Usb_Get_ChepReg( 0u ) &= ~USB_EP_KIND;
     Ut_Usb_TxDone( 0u );
 
@@ -2131,7 +2132,7 @@ void Ut_Usb_Isr_UnsolicitedStatusPacket_ReArmsEndpoint0( void )
     Ut_Usb_Init_Reset();
 
     *Ut_Usb_Get_ChepReg( 0u ) &= ~USB_EP_KIND;
-    Ut_Usb_Receive( 0u, NULL, 0u, USB_FLAG_INACTIVE );
+    Ut_Usb_Receive( 0u, USB_NULL_PTR, 0u, USB_FLAG_INACTIVE );
 
     TEST_ASSERT_EQUAL_UINT32( 0u, utUsb_XferCnt );
     TEST_ASSERT_BITS_HIGH( USB_EP_KIND, *Ut_Usb_Get_ChepReg( 0u ) );
@@ -2297,8 +2298,8 @@ void Ut_UsbHost_DeviceMode_HostFunctionsReturnError( void )
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Deinit_Channel( USB_PERIPH_FS, 0u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelState( USB_PERIPH_FS, 0u, &chState ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelDataToggle( USB_PERIPH_FS, 0u, USB_DATA_TOGGLE_DATA0 ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 0u, USB_TOKEN_OUT, NULL, 0u ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 0u, USB_TOKEN_OUT, USB_NULL_PTR, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 0u, USB_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelXferStop( USB_PERIPH_FS, 0u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelXferCount( USB_PERIPH_FS, 0u, &xferCnt ) );
 }
@@ -2308,7 +2309,7 @@ void Ut_UsbHost_DeviceMode_HostFunctionsReturnError( void )
  * \brief   The port and channel functions reject invalid parameters.
  *
  * \par Expected results
- * - USB_REQUEST_ERROR for NULL pointers, an invalid controller and an invalid channel.
+ * - USB_REQUEST_ERROR for USB_NULL_PTR pointers, an invalid controller and an invalid channel.
  */
 void Ut_UsbHost_Functions_InvalidParameters_ReturnError( void )
 {
@@ -2318,14 +2319,14 @@ void Ut_UsbHost_Functions_InvalidParameters_ReturnError( void )
 
     Ut_UsbHost_Init_Enabled();
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_HostPortState( USB_PERIPH_FS, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_HostPortState( USB_PERIPH_FS, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_HostPortState( USB_PERIPH_CNT, &portState ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_HostPortResetActive( USB_PERIPH_CNT ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_HostPortResetInactive( USB_PERIPH_CNT ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init_Channel( USB_PERIPH_FS, NULL ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelState( USB_PERIPH_FS, 0u, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Init_Channel( USB_PERIPH_FS, USB_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelState( USB_PERIPH_FS, 0u, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelState( USB_PERIPH_FS, USB_EP_NUM_CNT, &chState ) );
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelXferCount( USB_PERIPH_FS, 0u, NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelXferCount( USB_PERIPH_FS, 0u, USB_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_ChannelXferCount( USB_PERIPH_FS, USB_EP_NUM_CNT, &xferCnt ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Deinit_Channel( USB_PERIPH_FS, USB_EP_NUM_CNT ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelXferStop( USB_PERIPH_FS, USB_EP_NUM_CNT ) );
@@ -2943,7 +2944,7 @@ void Ut_UsbHost_Xfer_ControlRead_SetupDataStatusStages( void )
     TEST_ASSERT_EQUAL_UINT8_ARRAY( utUsb_TxData, utUsb_RxData, 18u );
 
     /* Status stage */
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 0u, USB_TOKEN_OUT, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 0u, USB_TOKEN_OUT, USB_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL_UINT32( 0u, Ut_Usb_Get_TxCnt( 0u ) );
     TEST_ASSERT_BITS_LOW( USB_CHEP_SETUP, *Ut_Usb_Get_ChepReg( 0u ) );
 
@@ -2966,10 +2967,10 @@ void Ut_UsbHost_Xfer_In_ZeroLengthStatusStage( void )
     Ut_UsbHost_Init_Enabled();
     Ut_UsbHost_Open_Channel( 0u, USB_EP_ADDR_OUT( 0u ), USB_EP_TYPE_CONTROL, 8u );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 0u, USB_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL_HEX32( USB_CH_RX_VALID, *Ut_Usb_Get_ChepReg( 0u ) & USB_CH_RX_STRX );
 
-    Ut_UsbHost_EventIn( 0u, USB_CH_RX_ACK_SBUF, NULL, 0u, 0u );
+    Ut_UsbHost_EventIn( 0u, USB_CH_RX_ACK_SBUF, USB_NULL_PTR, 0u, 0u );
 
     TEST_ASSERT_EQUAL_UINT32( 1u, utUsbHost_ChCnt );
     TEST_ASSERT_EQUAL_UINT32( 0u, utUsbHost_ChHistory[ 0 ].XferCnt );
@@ -3103,7 +3104,7 @@ void Ut_UsbHost_Xfer_Bulk_Nak_RetriedByController( void )
 
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, utUsb_RxData, 64u ) );
 
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_NAK, NULL, 0u, 0u );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_NAK, USB_NULL_PTR, 0u, 0u );
 
     TEST_ASSERT_EQUAL_UINT32( 0u, utUsbHost_ChCnt );
     TEST_ASSERT_EQUAL( USB_CHANNEL_STATE_BUSY, Ut_UsbHost_Get_ChannelState( 1u ) );
@@ -3146,7 +3147,7 @@ void Ut_UsbHost_Xfer_Interrupt_Nak_ReportedAndChannelIdle( void )
 
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 3u, utUsb_RxData, 8u ) );
 
-    Ut_UsbHost_EventIn( 3u, USB_CH_RX_NAK, NULL, 0u, 0u );
+    Ut_UsbHost_EventIn( 3u, USB_CH_RX_NAK, USB_NULL_PTR, 0u, 0u );
 
     TEST_ASSERT_EQUAL_UINT32( 1u, utUsbHost_ChCnt );
     TEST_ASSERT_EQUAL_UINT32( 3u, utUsbHost_ChHistory[ 0 ].ChId );
@@ -3181,7 +3182,7 @@ void Ut_UsbHost_Xfer_Stall_ReportedAndChannelIdle( void )
 
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, utUsb_RxData, 64u ) );
 
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_STALL, NULL, 0u, 0u );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_STALL, USB_NULL_PTR, 0u, 0u );
 
     TEST_ASSERT_EQUAL_UINT32( 1u, utUsbHost_ChCnt );
     TEST_ASSERT_EQUAL( USB_CHANNEL_RESULT_STALL, utUsbHost_ChHistory[ 0 ].Result );
@@ -3219,16 +3220,16 @@ void Ut_UsbHost_Xfer_Error_RetriedThenFails( void )
     /* IN: two errors, a good packet, two errors, the last good packet */
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, utUsb_RxData, 128u ) );
 
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX );
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX );
 
     TEST_ASSERT_EQUAL_UINT32( 0u, utUsbHost_ChCnt );
     TEST_ASSERT_BITS_LOW( USB_CH_ERRRX, *Ut_Usb_Get_ChepReg( 1u ) );
     TEST_ASSERT_EQUAL_HEX32( USB_CH_RX_VALID, *Ut_Usb_Get_ChepReg( 1u ) & USB_CH_RX_STRX );
 
     Ut_UsbHost_EventIn( 1u, USB_CH_RX_ACK_SBUF, &utUsb_TxData[ 0 ], 64u, 0u );
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX );
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX );
 
     TEST_ASSERT_EQUAL_UINT32( 0u, utUsbHost_ChCnt );
 
@@ -3241,11 +3242,11 @@ void Ut_UsbHost_Xfer_Error_RetriedThenFails( void )
     /* IN: three errors in a row */
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, utUsb_RxData, 64u ) );
 
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX );
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX );
     TEST_ASSERT_EQUAL_UINT32( 1u, utUsbHost_ChCnt );
 
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX );
 
     TEST_ASSERT_EQUAL_UINT32( 2u, utUsbHost_ChCnt );
     TEST_ASSERT_EQUAL( USB_CHANNEL_RESULT_ERROR, utUsbHost_ChHistory[ 1 ].Result );
@@ -3286,7 +3287,7 @@ void Ut_UsbHost_Xfer_ThreeErrorsFlag_FailsAtOnce( void )
 
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, utUsb_RxData, 64u ) );
 
-    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, NULL, 0u, USB_CH_ERRRX | ( 1u << 29u ) );
+    Ut_UsbHost_EventIn( 1u, USB_CH_RX_VALID, USB_NULL_PTR, 0u, USB_CH_ERRRX | ( 1u << 29u ) );
 
     TEST_ASSERT_EQUAL_UINT32( 1u, utUsbHost_ChCnt );
     TEST_ASSERT_EQUAL( USB_CHANNEL_RESULT_ERROR, utUsbHost_ChHistory[ 0 ].Result );
@@ -3370,8 +3371,8 @@ void Ut_UsbHost_Xfer_InvalidRequests_ReturnError( void )
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 2u, USB_TOKEN_SETUP, setupBytes, 8u ) );       /* SETUP on bulk */
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 0u, USB_TOKEN_SETUP, setupBytes, 7u ) );       /* SETUP length */
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 0u, USB_TOKEN_IN, setupBytes, 8u ) );          /* IN token */
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 2u, USB_TOKEN_OUT, NULL, 8u ) );               /* no data */
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, NULL, 8u ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelTxStart( USB_PERIPH_FS, 2u, USB_TOKEN_OUT, USB_NULL_PTR, 8u ) );       /* no data */
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, USB_NULL_PTR, 8u ) );
 
     TEST_ASSERT_EQUAL( USB_REQUEST_OK, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, utUsb_RxData, 8u ) );
     TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Set_ChannelRxStart( USB_PERIPH_FS, 1u, utUsb_RxData, 8u ) );                      /* busy */
@@ -3439,7 +3440,7 @@ void Ut_UsbHost_Isr_InconsistentOrStaleEvent_Ignored( void )
 
     TEST_ASSERT_BITS_LOW( USB_CH_VTTX, *Ut_Usb_Get_ChepReg( 2u ) );
 
-    Ut_UsbHost_EventIn( 2u, USB_CH_RX_ACK_SBUF, NULL, 0u, 0u );
+    Ut_UsbHost_EventIn( 2u, USB_CH_RX_ACK_SBUF, USB_NULL_PTR, 0u, 0u );
 
     TEST_ASSERT_BITS_LOW( USB_CH_VTRX, *Ut_Usb_Get_ChepReg( 2u ) );
     TEST_ASSERT_EQUAL_UINT32( 0u, utUsbHost_ChCnt );
@@ -3610,7 +3611,7 @@ static void Ut_Usb_Expect_ClockState( rcc_PeriphId_t rccId, rcc_FunctionState_t 
 
     utUsb_StateStorage[ utUsb_StateIdx ] = clockState;
 
-    Rcc_Get_PeriphState_ExpectAndReturn( rccId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( rccId, USB_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &utUsb_StateStorage[ utUsb_StateIdx ] );
 
@@ -3625,7 +3626,7 @@ static void Ut_Usb_Expect_KernelClk( rcc_PeriphId_t rccId, rcc_FreqHz_t clockHz 
 
     utUsb_ClkStorage[ utUsb_ClkIdx ] = clockHz;
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( rccId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClk_ExpectAndReturn( rccId, USB_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     Rcc_Get_PeriphClk_ReturnThruPtr_periphClk( &utUsb_ClkStorage[ utUsb_ClkIdx ] );
 

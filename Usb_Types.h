@@ -69,22 +69,23 @@ extern "C" {
 #define USB_EP_ADDR_IS_IN(ADDR)             ( 0u != ( (ADDR) & USB_EP_ADDR_DIR_IN ) )
 
 /** Encode pin configuration into single bit-mask */
-#define USB_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)   ( ( PERIPH_ID  << USB_BIT_MASK_PERIPH_BIT_OFFSET  ) | \
-                                                                    ( PORT_ID    << USB_BIT_MASK_PORT_BIT_OFFSET    ) | \
-                                                                    ( PIN_ID     << USB_BIT_MASK_PIN_BIT_OFFSET     ) | \
-                                                                    ( AF_ID      << USB_BIT_MASK_AF_BIT_OFFSET      )   )
+#define USB_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)  \
+    ( ( (uint32_t)(PERIPH_ID) << USB_BIT_MASK_PERIPH_BIT_OFFSET ) | \
+      ( (uint32_t)(PORT_ID)   << USB_BIT_MASK_PORT_BIT_OFFSET   ) | \
+      ( (uint32_t)(PIN_ID)    << USB_BIT_MASK_PIN_BIT_OFFSET    ) | \
+      ( (uint32_t)(AF_ID)     << USB_BIT_MASK_AF_BIT_OFFSET     )   )
 
 /** Extract peripheral ID from encoded value */
-#define USB_BIT_MASK_DECODE_PERIPH(CODED_VAL)                     ( ( CODED_VAL >> USB_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1F )
+#define USB_BIT_MASK_DECODE_PERIPH(CODED_VAL)   ( ( (uint32_t)(CODED_VAL) >> USB_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract port ID from encoded value */
-#define USB_BIT_MASK_DECODE_PORT(CODED_VAL)                       ( ( CODED_VAL >> USB_BIT_MASK_PORT_BIT_OFFSET ) & 0x1F )
+#define USB_BIT_MASK_DECODE_PORT(CODED_VAL)     ( ( (uint32_t)(CODED_VAL) >> USB_BIT_MASK_PORT_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract pin ID from encoded value */
-#define USB_BIT_MASK_DECODE_PIN(CODED_VAL)                        ( ( CODED_VAL >> USB_BIT_MASK_PIN_BIT_OFFSET ) & 0x1F )
+#define USB_BIT_MASK_DECODE_PIN(CODED_VAL)      ( ( (uint32_t)(CODED_VAL) >> USB_BIT_MASK_PIN_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract alternative function ID from encoded value */
-#define USB_BIT_MASK_DECODE_AF(CODED_VAL)                         ( ( CODED_VAL >> USB_BIT_MASK_AF_BIT_OFFSET ) & 0x1F )
+#define USB_BIT_MASK_DECODE_AF(CODED_VAL)       ( ( (uint32_t)(CODED_VAL) >> USB_BIT_MASK_AF_BIT_OFFSET ) & 0x1Fu )
 
 /* ============================== TYPEDEFS ================================== */
 

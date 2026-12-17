@@ -123,10 +123,18 @@ usb_RequestState_t Usb_Deinit_Endpoint( usb_PeriphId_t usbId, usb_EpAddr_t epAdd
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK        == retState           ) &&
@@ -174,25 +182,29 @@ usb_RequestState_t Usb_Get_EpState( usb_PeriphId_t usbId, usb_EpAddr_t epAddr, u
     if( USB_NULL_PTR != epState )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
-    }
 
-    if( USB_REQUEST_OK == retState )
-    {
-        if( USB_FUNCTION_ACTIVE != epContext->Opened )
+        if( USB_REQUEST_OK == retState )
         {
-            *epState = USB_EP_STATE_CLOSED;
-        }
-        else if( USB_FLAG_ACTIVE == epContext->Stalled )
-        {
-            *epState = USB_EP_STATE_STALLED;
-        }
-        else if( USB_FUNCTION_ACTIVE == epContext->XferActive )
-        {
-            *epState = USB_EP_STATE_BUSY;
+            if( USB_FUNCTION_ACTIVE != epContext->Opened )
+            {
+                *epState = USB_EP_STATE_CLOSED;
+            }
+            else if( USB_FLAG_ACTIVE == epContext->Stalled )
+            {
+                *epState = USB_EP_STATE_STALLED;
+            }
+            else if( USB_FUNCTION_ACTIVE == epContext->XferActive )
+            {
+                *epState = USB_EP_STATE_BUSY;
+            }
+            else
+            {
+                *epState = USB_EP_STATE_IDLE;
+            }
         }
         else
         {
-            *epState = USB_EP_STATE_IDLE;
+            /* Error state occurred */
         }
     }
     else
@@ -230,10 +242,18 @@ usb_RequestState_t Usb_Set_EpStallActive( usb_PeriphId_t usbId, usb_EpAddr_t epA
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK      == retState          ) &&
@@ -288,10 +308,18 @@ usb_RequestState_t Usb_Set_EpStallInactive( usb_PeriphId_t usbId, usb_EpAddr_t e
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK      == retState          ) &&
@@ -409,25 +437,45 @@ usb_RequestState_t Usb_Ep_Open( usb_PeriphId_t usbId, const usb_EpConfig_t * con
     {
         retState = Usb_Get_Context( usbId, &usbContext );
     }
+    else
+    {
+        /* No action required */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Get_Context( usbId, epConfig->Address, &epContext );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Check_Config( usbContext, epConfig );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Pma_Alloc( usbContext, Usb_Pma_Get_BufferSize( epConfig->MaxPacketSize ), &pmaAddr );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( USB_REQUEST_OK == retState )
@@ -519,12 +567,20 @@ usb_RequestState_t Usb_Ep_Open_Control0( usb_PeriphId_t usbId )
 
         retState = Usb_Ep_Open( usbId, &epConfig );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         epConfig.Address = USB_EP_ADDR_IN( 0u );
 
         retState = Usb_Ep_Open( usbId, &epConfig );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return ( retState );

@@ -257,7 +257,7 @@ void It_UsbHost_Device_AttachResetAndReadDeviceDescriptor( void )
                       ( 64u == descriptor[ IT_USBHOST_DESC_IDX_MAX_PACKET ] )    );
 
     /* Address assignment (no data stage), then the control pipe of the addressed device */
-    TEST_ASSERT_EQUAL( USB_CHANNEL_RESULT_OK, It_UsbHost_Control( setAddress, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( USB_CHANNEL_RESULT_OK, It_UsbHost_Control( setAddress, USB_NULL_PTR, 0u ) );
 
     It_UsbHost_Wait_Ms( IT_USBHOST_SET_ADDRESS_WAIT_MS );
 
@@ -494,7 +494,7 @@ static usb_ChannelResult_t It_UsbHost_Control( const uint8_t * setupBytes, uint8
         if( ( USB_FLAG_ACTIVE == dataIn ) &&
             ( 0u < dataLen             )    )
         {
-            reqState = Usb_Set_ChannelTxStart( USB_PERIPH_FS, IT_USBHOST_CTRL_CH, USB_TOKEN_OUT, NULL, 0u );
+            reqState = Usb_Set_ChannelTxStart( USB_PERIPH_FS, IT_USBHOST_CTRL_CH, USB_TOKEN_OUT, USB_NULL_PTR, 0u );
 
             if( USB_REQUEST_OK == reqState )
             {
@@ -507,7 +507,7 @@ static usb_ChannelResult_t It_UsbHost_Control( const uint8_t * setupBytes, uint8
         }
         else
         {
-            reqState = Usb_Set_ChannelRxStart( USB_PERIPH_FS, IT_USBHOST_CTRL_CH, NULL, 0u );
+            reqState = Usb_Set_ChannelRxStart( USB_PERIPH_FS, IT_USBHOST_CTRL_CH, USB_NULL_PTR, 0u );
 
             if( USB_REQUEST_OK == reqState )
             {

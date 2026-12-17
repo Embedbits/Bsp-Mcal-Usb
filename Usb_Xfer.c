@@ -93,10 +93,18 @@ usb_RequestState_t Usb_Set_EpTxStart( usb_PeriphId_t usbId, usb_EpAddr_t epAddr,
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( USB_NULL_PTR != txData )
@@ -170,10 +178,18 @@ usb_RequestState_t Usb_Set_EpRxStart( usb_PeriphId_t usbId, usb_EpAddr_t epAddr,
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( USB_NULL_PTR != rxBuffer )
@@ -263,10 +279,18 @@ usb_RequestState_t Usb_Set_EpXferStop( usb_PeriphId_t usbId, usb_EpAddr_t epAddr
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK      == retState          ) &&
@@ -323,6 +347,10 @@ usb_RequestState_t Usb_Get_EpXferCount( usb_PeriphId_t usbId, usb_EpAddr_t epAdd
     if( USB_NULL_PTR != xferCnt )
     {
         retState = Usb_Ep_Get_Context( usbId, epAddr, &epContext );
+    }
+    else
+    {
+        /* No action required */
     }
 
     if( ( USB_REQUEST_OK      == retState          ) &&
@@ -486,6 +514,10 @@ void Usb_Xfer_Abort_All( usb_PeriphId_t usbId, usb_FlagState_t notify )
                         {
                             epAddr = USB_EP_ADDR_IN( epNum );
                         }
+                        else
+                        {
+                            /* No action required */
+                        }
 
                         Usb_Xfer_Finish( usbId, epAddr, USB_XFER_RESULT_ABORTED );
                     }
@@ -580,11 +612,11 @@ static void Usb_Xfer_Handle_Setup( usb_PeriphId_t usbId, usb_Context_t * const u
         usbContext->SetupPacket.RequestType = setupBytes[ USB_SETUP_IDX_REQUEST_TYPE ];
         usbContext->SetupPacket.Request     = setupBytes[ USB_SETUP_IDX_REQUEST ];
         usbContext->SetupPacket.Value       = (usb_ReqValue_t)( (usb_ReqValue_t)setupBytes[ USB_SETUP_IDX_VALUE ] |
-                                                                ( (usb_ReqValue_t)setupBytes[ USB_SETUP_IDX_VALUE + 1u ] << USB_BYTE_BITS ) );
+                                                                ( (uint32_t)setupBytes[ USB_SETUP_IDX_VALUE + 1u ] << USB_BYTE_BITS ) );
         usbContext->SetupPacket.Index       = (usb_ReqIndex_t)( (usb_ReqIndex_t)setupBytes[ USB_SETUP_IDX_INDEX ] |
-                                                                ( (usb_ReqIndex_t)setupBytes[ USB_SETUP_IDX_INDEX + 1u ] << USB_BYTE_BITS ) );
+                                                                ( (uint32_t)setupBytes[ USB_SETUP_IDX_INDEX + 1u ] << USB_BYTE_BITS ) );
         usbContext->SetupPacket.Length      = (usb_ReqLength_t)( (usb_ReqLength_t)setupBytes[ USB_SETUP_IDX_LENGTH ] |
-                                                                 ( (usb_ReqLength_t)setupBytes[ USB_SETUP_IDX_LENGTH + 1u ] << USB_BYTE_BITS ) );
+                                                                 ( (uint32_t)setupBytes[ USB_SETUP_IDX_LENGTH + 1u ] << USB_BYTE_BITS ) );
         usbContext->SetupValid              = USB_FLAG_ACTIVE;
 
         /* A SETUP packet ends the previous control transfer and the stall of the endpoint 0 */

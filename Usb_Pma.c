@@ -211,14 +211,14 @@ usb_RequestState_t Usb_Pma_Alloc( const usb_Context_t * const usbContext, usb_Pm
     {
         usb_DataCnt_t   candidate = USB_PMA_BTABLE_SIZE;
         usb_FlagState_t overlap   = USB_FLAG_ACTIVE;
-        usb_DataCnt_t   passIdx   = 0u;
 
         /* Every pass moves the candidate behind at least one allocated buffer, so the passes are limited by their count */
-        while( ( ( USB_PMA_SLOT_CNT + 1u ) >  passIdx ) &&
-               ( USB_FLAG_ACTIVE           == overlap )    )
+        for( usb_DataCnt_t passIdx = 0u;
+             ( ( USB_PMA_SLOT_CNT + 1u ) >  passIdx ) &&
+             ( USB_FLAG_ACTIVE           == overlap );
+             passIdx++ )
         {
             overlap = USB_FLAG_INACTIVE;
-            passIdx ++;
 
             for( usb_EpNum_t epNum = 0u; USB_EP_NUM_CNT > epNum; epNum ++ )
             {
@@ -243,8 +243,8 @@ usb_RequestState_t Usb_Pma_Alloc( const usb_Context_t * const usbContext, usb_Pm
             }
         }
 
-        if( ( USB_FLAG_INACTIVE == overlap                          ) &&
-            ( USB_PMA_TOTAL_SIZE >= ( candidate + bufSize )         )    )
+        if( ( USB_FLAG_INACTIVE == overlap                  ) &&
+            ( USB_PMA_TOTAL_SIZE >= ( candidate + bufSize ) )    )
         {
             *pmaAddr = (usb_PmaAddr_t)candidate;
             retState = USB_REQUEST_OK;

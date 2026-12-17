@@ -120,6 +120,10 @@ usb_RequestState_t Usb_Get_HostPortState( usb_PeriphId_t usbId, usb_HostPortStat
     {
         retState = Usb_Get_Context( usbId, &usbContext );
     }
+    else
+    {
+        /* No action required */
+    }
 
     if( ( USB_REQUEST_OK      == retState                ) &&
         ( USB_FUNCTION_ACTIVE == usbContext->InitState   ) &&
@@ -162,10 +166,18 @@ usb_RequestState_t Usb_Set_HostPortResetActive( usb_PeriphId_t usbId )
     {
         retState = Usb_Get_Context( usbId, &usbContext );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK            == retState                    ) &&
@@ -211,6 +223,10 @@ usb_RequestState_t Usb_Set_HostPortResetInactive( usb_PeriphId_t usbId )
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Get_PeriphReg( usbId, &periphReg );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK        == retState                           ) &&
@@ -263,10 +279,18 @@ usb_RequestState_t Usb_Init_Channel( usb_PeriphId_t usbId, const usb_ChannelConf
     {
         retState = Usb_Host_Get_Channel( usbId, chConfig->ChannelId, &usbContext, &periphReg );
     }
+    else
+    {
+        /* No action required */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Host_Check_ChannelConfig( usbContext, chConfig );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( USB_REQUEST_OK == retState )
@@ -306,6 +330,14 @@ usb_RequestState_t Usb_Init_Channel( usb_PeriphId_t usbId, const usb_ChannelConf
                 usbContext->Ep[ chId ][ USB_EP_DIR_OUT ].PmaAddr = outAddr;
                 usbContext->Ep[ chId ][ USB_EP_DIR_OUT ].PmaSize = bufSize;
             }
+            else
+            {
+                /* Previous step failed */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( ( USB_REQUEST_OK    == retState ) &&
@@ -319,6 +351,14 @@ usb_RequestState_t Usb_Init_Channel( usb_PeriphId_t usbId, const usb_ChannelConf
                 usbContext->Ep[ chId ][ USB_EP_DIR_IN ].PmaAddr = inAddr;
                 usbContext->Ep[ chId ][ USB_EP_DIR_IN ].PmaSize = bufSize;
             }
+            else
+            {
+                /* Previous step failed */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USB_REQUEST_OK == retState )
@@ -351,11 +391,19 @@ usb_RequestState_t Usb_Init_Channel( usb_PeriphId_t usbId, const usb_ChannelConf
                 USB_DRD_SET_CHEP_TX_ADDRESS( periphReg, chId, outAddr );
                 USB_DRD_CLEAR_TX_DTOG( periphReg, chId );
             }
+            else
+            {
+                /* No action required */
+            }
 
             if( USB_FLAG_ACTIVE == useIn )
             {
                 USB_DRD_SET_CHEP_RX_ADDRESS( periphReg, chId, inAddr );
                 USB_DRD_CLEAR_RX_DTOG( periphReg, chId );
+            }
+            else
+            {
+                /* No action required */
             }
 
             USB_DRD_SET_CHEP_TX_STATUS( periphReg, chId, USB_CH_TX_DIS );
@@ -363,6 +411,10 @@ usb_RequestState_t Usb_Init_Channel( usb_PeriphId_t usbId, const usb_ChannelConf
 
             retState = Usb_Host_Verify_Channel( periphReg, chId, ( typeBits | ( (usb_RegValue_t)chConfig->DevAddress << USB_CHEP_DEVADDR_Pos ) | epNumber ),
                                                 outAddr, inAddr, useOut, useIn );
+        }
+        else
+        {
+            /* Previous step failed */
         }
 
         if( USB_REQUEST_OK == retState )
@@ -385,6 +437,10 @@ usb_RequestState_t Usb_Init_Channel( usb_PeriphId_t usbId, const usb_ChannelConf
             Usb_Set_EpContextReset( &usbContext->Ep[ chId ][ USB_EP_DIR_OUT ] );
             Usb_Set_EpContextReset( &usbContext->Ep[ chId ][ USB_EP_DIR_IN  ] );
         }
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return ( retState );
@@ -444,6 +500,10 @@ usb_RequestState_t Usb_Get_ChannelState( usb_PeriphId_t usbId, usb_ChannelId_t c
         ( USB_EP_NUM_CNT > chId        )    )
     {
         retState = Usb_Get_Context( usbId, &usbContext );
+    }
+    else
+    {
+        /* No action required */
     }
 
     if( ( USB_REQUEST_OK      == retState                ) &&
@@ -512,6 +572,14 @@ usb_RequestState_t Usb_Set_ChannelDataToggle( usb_PeriphId_t usbId, usb_ChannelI
             {
                 USB_DRD_TX_DTOG( periphReg, chId );
             }
+            else
+            {
+                /* No action required */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USB_FUNCTION_ACTIVE == usbContext->Ep[ chId ][ USB_EP_DIR_IN ].Opened )
@@ -522,6 +590,14 @@ usb_RequestState_t Usb_Set_ChannelDataToggle( usb_PeriphId_t usbId, usb_ChannelI
             {
                 USB_DRD_RX_DTOG( periphReg, chId );
             }
+            else
+            {
+                /* No action required */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
     }
     else
@@ -590,6 +666,10 @@ usb_RequestState_t Usb_Set_ChannelTxStart( usb_PeriphId_t usbId, usb_ChannelId_t
         {
             tokenValid = USB_FLAG_INACTIVE;
         }
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK          == retState                                                  ) &&
@@ -722,12 +802,20 @@ usb_RequestState_t Usb_Set_ChannelXferStop( usb_PeriphId_t usbId, usb_ChannelId_
 
             USB_DRD_SET_CHEP_TX_STATUS( periphReg, chId, USB_CH_TX_DIS );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USB_FUNCTION_ACTIVE == usbContext->Ep[ chId ][ USB_EP_DIR_IN ].XferActive )
         {
             usbContext->Ep[ chId ][ USB_EP_DIR_IN ].XferActive = USB_FUNCTION_INACTIVE;
 
             USB_DRD_SET_CHEP_RX_STATUS( periphReg, chId, USB_CH_RX_DIS );
+        }
+        else
+        {
+            /* No action required */
         }
     }
     else
@@ -759,6 +847,10 @@ usb_RequestState_t Usb_Get_ChannelXferCount( usb_PeriphId_t usbId, usb_ChannelId
         ( USB_EP_NUM_CNT > chId   )    )
     {
         retState = Usb_Get_Context( usbId, &usbContext );
+    }
+    else
+    {
+        /* No action required */
     }
 
     if( ( USB_REQUEST_OK      == retState                ) &&
@@ -826,6 +918,10 @@ usb_RequestState_t Usb_Host_Init_Controller( usb_Context_t * const usbContext, U
 
         retState = Usb_Verify_Reg( &periphReg->BCDR, ( USB_BCDR_DPPU | USB_BCDR_DPPD ), USB_BCDR_DPPD );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
@@ -844,11 +940,19 @@ usb_RequestState_t Usb_Host_Init_Controller( usb_Context_t * const usbContext, U
         retState = Usb_Verify_Reg( &periphReg->CNTR, ( USB_CNTR_PDWN | USB_CNTR_USBRST | USB_CNTR_HOST | USB_CNTR_HOST_IRQ_MASK | USB_CNTR_SOFM ),
                                    ( USB_CNTR_HOST | irqMask ) );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         usbContext->HostPortState = USB_HOST_PORT_DISCONNECTED;
         usbContext->HostDevSpeed  = USB_SPEED_FULL;
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     return ( retState );
@@ -887,15 +991,27 @@ void Usb_Host_Service( usb_PeriphId_t usbId, usb_Context_t * const usbContext, U
     {
         Usb_Host_Handle_Connection( usbId, usbContext, periphReg, istrValue );
     }
+    else
+    {
+        /* No action required */
+    }
 
     if( 0u != ( eventMask & USB_ISTR_PMAOVR ) )
     {
         Usb_Handle_Error( usbId, usbContext, periphReg, USB_ISTR_PMAOVR, USB_ERROR_PMA_OVERRUN );
     }
+    else
+    {
+        /* No action required */
+    }
 
     if( 0u != ( eventMask & USB_ISTR_SOF ) )
     {
         Usb_Host_Handle_Sof( usbId, usbContext, periphReg );
+    }
+    else
+    {
+        /* No action required */
     }
 }
 
@@ -922,10 +1038,18 @@ static usb_RequestState_t Usb_Host_Get_Channel( usb_PeriphId_t usbId, usb_Channe
     {
         retState = Usb_Get_Context( usbId, usbContext );
     }
+    else
+    {
+        /* Previous step failed */
+    }
 
     if( USB_REQUEST_OK == retState )
     {
         retState = Usb_Get_PeriphReg( usbId, periphReg );
+    }
+    else
+    {
+        /* Previous step failed */
     }
 
     if( ( USB_REQUEST_OK == retState ) &&
@@ -1036,6 +1160,10 @@ static usb_RequestState_t Usb_Host_Verify_Channel( USB_DRD_TypeDef * const perip
                 outValid = USB_FLAG_INACTIVE;
             }
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USB_FLAG_ACTIVE == useIn )
         {
@@ -1047,6 +1175,10 @@ static usb_RequestState_t Usb_Host_Verify_Channel( USB_DRD_TypeDef * const perip
             {
                 inValid = USB_FLAG_INACTIVE;
             }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( ( chepExpected == ( chepValue & chepMask ) ) &&
@@ -1275,6 +1407,10 @@ static void Usb_Host_Handle_In( usb_PeriphId_t usbId, usb_Context_t * const usbC
         if( rxCnt > spaceCnt )
         {
             copyCnt = spaceCnt;
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( 0u < copyCnt )

@@ -49,7 +49,7 @@ void Ut_Usb_Get_ModuleVersion_ReturnsVersion( void )
  * \brief   Usb_Get_DefaultConfig() fills default configuration.
  *
  * \par Expected results
- * - USB_REQUEST_OK and the default values, NULL pointer: USB_REQUEST_ERROR.
+ * - USB_REQUEST_OK and the default values, USB_NULL_PTR pointer: USB_REQUEST_ERROR.
  */
 void Ut_Usb_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -64,7 +64,7 @@ void Ut_Usb_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_EQUAL_UINT16( 64u,            config.Ep0MaxPacketSize );
     TEST_ASSERT_NULL( config.Callbacks );
 
-    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( USB_REQUEST_ERROR, Usb_Get_DefaultConfig( USB_NULL_PTR ) );
 }
 
 /* ============================ UNSUPPORTED LINES =========================== */
